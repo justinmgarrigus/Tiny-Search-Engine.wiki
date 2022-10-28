@@ -1,0 +1,1 @@
+This wiki serves as documentation for the TinySearchEngine project.
