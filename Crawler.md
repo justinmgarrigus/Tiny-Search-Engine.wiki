@@ -11,8 +11,10 @@ To execute, the following command should be run:
 > * `verbose`: If supplied, the program will print debug information to stdout. 
 > * `validate`: If supplied, websites are pinged to verify discovered hyperlinks actually exist. Websites which do not return a response within the timeout period are not added to the list. 
 
+
 # Documentation 
 Implementation-specific details are included below: 
+
 ## CircularQueue
 Data is stored in a CircularQueue data structure, where `queue` is an array of strings (hyperlinks) of length `<limit>`; `start_index` stores the first hyperlink which has not yet been processed; and `end_index` stores the first empty spot in the queue:
 ```
@@ -20,4 +22,12 @@ Data is stored in a CircularQueue data structure, where `queue` is an array of s
                 ^                 ^
            start_index        end_index
 ```
-In the above example, the user wanted to retrieve 15 total hyperlinks (where `<limit>` = `len(queue)` = 15). The value "a" (denoting the `<start>` hyperlink) was scraped for text and contained 6 embedded hyperlinks, which were added as they were found. The next website that will be searched is the one located at `start_index`, which is denoted by hyperlink "b". The program will end when either `<end_index>` reaches the end of the queue (when the number of hyperlinks found equals the `<limit>`), or `<start_index>` equals `<end_index>` (when no more hyperlinks can be found): at this point, the contents of queue will be written to the output. 
+In the above example, the user wanted to retrieve 15 total hyperlinks (where `<limit>` = `len(queue)` = 15). The value "a" (denoting the `<start>` hyperlink) was scraped for text and contained 6 embedded hyperlinks, which were added as they were found. The next website that will be searched is the one located at `start_index`, which is denoted by hyperlink "b". The program will end when either `<end_index>` reaches the end of the queue (when the number of hyperlinks found equals the `<limit>`), or `<start_index>` equals `<end_index>` (when no more hyperlinks can be found). When these events occur, the contents of queue will be written to the output. 
+
+## Website Processing
+The `process_website` function reads the content on a website and adds hyperlinks to the end of the queue. Then, the main function will repeatedly invoke `process_website` with the first unprocessed element in the queue until either the queue `is_full`, where `start_index == len(queue)`, or the queue `is_limit`, where `start_index >= end_index`. 
+
+Hyperlinks scraped need to match a certain format: for the indexing steps, hyperlinks must be fully qualified and must load HTML pages when opened. When using urllib and BeautifulSoup to extract the text and search for the `a` (hyperlink) fields, correct results like "http://www.acm.org/" and "https://api.semanticscholar.org/CorpusID:3023076" are retrieved, but incorrect links like "#cite_note-14", "None", and "/wiki/Natural_language_processing" are returned as well. To correct these, several precautions are performed: 
+* Hyperlinks must be 'partially valid' by being non-null, having a length greater than 0, not beginning with a '#', and not containing a '<'.
+* If hyperlinks do not contain a '//', then the input website's `domain` is prepended (in this case, the `domain` of "https://en.wikipedia.org/wiki/Computer_science" is "https://en.wikipedia.org". 
+* If the `--validate` flag is given, then corrected hyperlinks which match these rules are pinged and are added only if they return a response. 
