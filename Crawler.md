@@ -3,7 +3,7 @@ The goal of the web crawler (`crawl.py`) is to accumulate a collection of hyperl
 
 # Execution 
 To execute, the following command should be run: 
-> `python3 crawl.py <start> <limit> [-o <output>] [-t <timeout> [--verbose] [--validate]`
+> `python3 crawl.py <start> <limit> [-o <output>] [-t <timeout>] [--verbose] [--validate]`
 > * `<start>`: Hyperlink (string), the starting point of the search. This will be the included as the first item in the output collection. 
 > * `<limit>`: Positive integer, describes how many websites to include in the final collection.
 > * `<output>`: Where to write the collection of hyperlinks. If this is not included, the collection is printed to stdout. The collection of hyperlinks is represented as a line-separated list of strings. 
