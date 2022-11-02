@@ -30,4 +30,22 @@ The `process_website` function reads the content on a website and adds hyperlink
 Hyperlinks scraped need to match a certain format: for the indexing steps, hyperlinks must be fully qualified and must load HTML pages when opened. When using urllib and BeautifulSoup to extract the text and search for the `a` (hyperlink) fields, correct results like "http://www.acm.org/" and "https://api.semanticscholar.org/CorpusID:3023076" are retrieved, but incorrect links like "#cite_note-14", "None", and "/wiki/Natural_language_processing" are returned as well. To correct these, several precautions are performed: 
 * Hyperlinks must be 'partially valid' by being non-null, having a length greater than 0, not beginning with a '#', and not containing a '<'.
 * If hyperlinks do not contain a '//', then the input website's `domain` is prepended (in this case, the `domain` of "https://en.wikipedia.org/wiki/Computer_science" is "https://en.wikipedia.org". 
-* If the `--validate` flag is given, then corrected hyperlinks which match these rules are pinged and are added only if they return a response. 
+* If the `--validate` flag is given, then corrected hyperlinks which match these rules are pinged and are added only if they return a response.
+
+# Testing 
+To test the file, run `python3 -m unittest crawl.py -v -b` and ensure that each test passes. Certain tests may fail due to websites being down or taking too long to respond; this does not indicate an error in the program, and means the test should be run after a minute of waiting. If the test still fails, then attempt to run the test manually and observe the program output. The tests are detailed as follows: 
+* test_cla_00_no_args: `python3 crawl.py`
+* test_cla_01_limit_not_numeric: `python3 crawl.py https://en.wikipedia.org/wiki/Computer_science limit` 
+* test_cla_02_limit_negative: `python3 crawl.py https://en.wikipedia.org/wiki/Computer_science -10` 
+* test_cla_03_output_directory_unknown: `python3 crawl.py https://en.wikipedia.org/wiki/Computer_science 10 -o /some/nonexistant/directory/file.out`
+* test_cla_04_timeout_not_numeric: `python3 crawl.py https://en.wikipedia.org/wiki/Computer_science 10 -t timeout`
+* test_cla_05_timeout_negative: `python3 crawl.py https://en.wikipedia.org/wiki/Computer_science 10 -t -3.14`
+* test_cla_06_unknown_option: `python3 crawl.py https://en.wikipedia.org/wiki/Computer_science 10 -q`
+* test_cla_07_verbose_misspelled: `python3 crawl.py https://en.wikipedia.org/wiki/Computer_science 10 --verboseoutput`
+* test_cla_08_validate_misspelled: `python3 crawl.py https://en.wikipedia.org/wiki/Computer_science 10 --validation`
+* test_cla_09_multiple_output_specified: `python3 crawl.py https://en.wikipedia.org/wiki/Computer_science 10 -o file1.out -o file2.out`
+* test_cla_10_multiple_timeout_specified: `python3 crawl.py https://en.wikipedia.org/wiki/Computer_science 10 -t 5 -t 10` 
+* test_not_enough_links: `python3 crawl.py https://crouton.net/ 10 --verbose`
+* test_repeat: `python3 crawl.py https://en.wikipedia.org/wiki/Computer_science 250`
+* test_timeout: `python3 crawl.py https://crouton.net 10 -t 0.0001 --verbose`
+* test_validate: `python3 crawl.py https://www.cs.rice.edu/CS/compilers/ 3 -t 10 --verbose --validate`
