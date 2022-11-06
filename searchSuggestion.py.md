@@ -18,8 +18,8 @@ The class  SearchSuggestion is an example of a trie data structure. A trie is  a
 
 # Testing
 
-A unit test was created to test a few options for outliers and strange syntax. Further examples can be seen in the demo video attached below.
-'
+A unit test was created to test a few options for outliers and strange syntax. 
+' 
 import unittest
 
 class TestSearchSuggestion(unittest.TestCase):
