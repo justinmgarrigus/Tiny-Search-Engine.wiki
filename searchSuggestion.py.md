@@ -19,3 +19,49 @@ The class  SearchSuggestion is an example of a trie data structure. A trie is  a
 # Testing
 
 A unit test was created to test a few options for outliers and strange syntax. Further examples can be seen in the demo video attached below.
+'
+import unittest
+
+class TestSearchSuggestion(unittest.TestCase):
+
+    def emptyTrie(self):
+        s = SearchSuggestion()
+        self.assertEqual(s.search('test'), [])
+        self.assertEqual(s.search(''), [])
+
+    def insert(self):
+        s = SearchSuggestion()
+        s.insert("computer")
+        self.assertEqual(s.search('c'), ["computer"])
+        self.assertEqual(s.search('b'), [])
+
+    def strangeFormatSpacing(self):
+        s = SearchSuggestion()
+        s.insert("computer")
+        self.assertEqual(s.search('   c'), ["computer"])
+        self.assertEqual(s.search('c   '), ["computer"])
+        self.assertEqual(s.search(' c '), ["computer"])
+
+    def batchInsert(self):
+        s = SearchSuggestion()
+        s.batch_insert(["computer", "science", "programming"])
+        self.assertEqual(s.search('p'), ["programming"])
+
+    def emptySearchString(self):
+        s = SearchSuggestion()
+        s.batch_insert(["computer", "science", "programming"])
+        self.assertEqual(s.search(''), [])
+        self.assertEqual(s.search('  '), [])
+
+    def noMatch(self):
+        s = SearchSuggestion()
+        s.batch_insert(["computer", "science", "programming"])
+        self.assertEqual(s.search('d'), [])
+
+    def hugeWord(self):
+        s = SearchSuggestion()
+        s.insert("how do computers thrive when they are made to be larger than every other possible new technology on the market because they need help too")
+        self.assertSetEqual((s.search('h')), ["how do computers thrive when they are made to be larger than every other possible new technology on the market because they need help too"])
+
+'
+
